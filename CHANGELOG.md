@@ -2,6 +2,18 @@
 
 As versões mais recentes aparecem primeiro. Cada release usa a versão e as notas da primeira seção numerada.
 
+## [0.3.0] - 2026-12-03
+
+### Adicionado
+
+- Notificação nativa do Windows ao terminar o descanso ("Descanso concluído — Hora de voltar ao foco."). Com o modo Não incomodar ativo, ela vai direto para a Central de Notificações; adicione o app às notificações prioritárias para vê-la mesmo assim.
+
+### Alterado
+
+- O aviso de fim do descanso agora é um sino próprio de duas notas, embutido no app, no lugar do som padrão do Windows. A notificação é silenciosa para não tocar dois sons.
+- Pixel art do herói, do cenário e dos inimigos refeita com a paleta ENDESGA 32 compartilhada (`art/palette.px.js`).
+- Tauri atualizado para 2.13.
+
 ## [0.2.0] - 2026-11-19
 
 ### Adicionado

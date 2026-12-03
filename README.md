@@ -101,7 +101,7 @@ cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
 1. Clique em **Iniciar foco** e trabalhe pelo tempo que fizer sentido.
 2. Pause e retome quando precisar. Apenas o tempo ativo conta.
 3. Clique em **Finalizar foco** para começar o descanso automaticamente.
-4. Quando o saldo de descanso acabar, o aplicativo emite um aviso sonoro do Windows e volta à tela de foco.
+4. Quando o saldo de descanso acabar, o aplicativo toca um sino, mostra uma notificação do Windows e volta à tela de foco.
 5. Clique em **Iniciar novo foco** quando estiver pronto. O foco não recomeça automaticamente.
 
 Escolha a proporção entre foco e descanso:
@@ -132,6 +132,7 @@ Regras completas em [specs/progressao-heroi.md](specs/progressao-heroi.md).
 - Minimizar a janela mantém o cronômetro funcionando.
 - Em caso de encerramento inesperado, a recuperação usa o último checkpoint salvo e mantém a sessão pausada. O trecho ainda não salvo pode ser perdido.
 - O aviso sonoro depende das configurações de áudio do Windows.
+- Com o modo Não incomodar ativo, a notificação vai direto para a Central de Notificações. Para vê-la mesmo assim, adicione o WorkBreak 98 em Configurações → Sistema → Notificações → Definir notificações prioritárias.
 
 ## 🚀 Distribuição <a name="deployment"></a>
 
@@ -184,12 +185,19 @@ O Rust controla o tempo, as transições, a progressão do herói e a persistên
 | `src-tauri/src/service.rs` | Coordenação do estado e dos salvamentos |
 | `src-tauri/src/storage.rs` | Persistência local em JSON |
 | `src-tauri/src/power.rs` | Integração com suspensão e retomada do Windows |
-| `art/*.px.js` | Fonte da pixel art (herói, mundo e inimigos) |
+| `art/*.px.js` | Fonte da pixel art (herói, mundo e inimigos), com a paleta ENDESGA 32 compartilhada em `art/palette.px.js` |
+| `art/ding.cx.js` | Fonte do sino de fim do descanso, embutido como `src-tauri/sounds/ding.wav` |
 
 Para regenerar a arte, use a skill pxl incluída no repositório e copie os PNGs listados no topo de cada arquivo para `src/assets/hero/`:
 
 ```powershell
 node .claude/skills/pxl/bin/pxl.js build art/hero.px.js --out art/out
+```
+
+O sino é gerado com a skill [chirp](https://github.com/uilianks/chirp) (instalada fora do repositório). Depois de gerar, copie `art/out/sfx/ding.wav` para `src-tauri/sounds/ding.wav`:
+
+```powershell
+node $HOME/.claude/skills/chirp/bin/chirp.js build art/ding.cx.js --out art/out --mono
 ```
 
 ## ⛏️ Feito com <a name="built_using"></a>

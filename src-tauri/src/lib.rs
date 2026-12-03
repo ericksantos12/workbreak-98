@@ -9,6 +9,11 @@ pub mod timer;
 use std::{thread, time::Duration};
 
 use tauri::{Emitter, Manager};
+use tauri_plugin_notification::NotificationExt;
+
+/// Fim do descanso: sino gerado com chirp (art/ding.cx.js), embutido no binário.
+#[cfg(windows)]
+static DING_WAV: &[u8] = include_bytes!("../sounds/ding.wav");
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -21,6 +26,7 @@ pub fn run() {
             }
         }))
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_notification::init())
         .setup(|app| {
             let state_path = app.path().app_local_data_dir()?.join("state.json");
             let service = service::AppTimerService::from_storage(
@@ -76,16 +82,33 @@ fn spawn_checkpoint_worker(app: tauri::AppHandle) -> std::io::Result<()> {
                         && previous_phase == Some(service::TimerPhase::BreakRunning)
                         && snapshot.break_remaining_ms <= 0
                     {
-                        #[cfg(windows)]
-                        unsafe {
-                            windows_sys::Win32::System::Diagnostics::Debug::MessageBeep(0xFFFFFFFF);
-                        }
+                        notify_break_completed(&app);
                     }
                     previous_phase = Some(snapshot.phase);
                 }
             }
         })?;
     Ok(())
+}
+
+fn notify_break_completed(app: &tauri::AppHandle) {
+    play_ding();
+    // Sem `.sound(...)` o toast do Windows fica silencioso; o ding acima é o único som.
+    let _ = app
+        .notification()
+        .builder()
+        .title("Descanso concluído")
+        .body("Hora de voltar ao foco.")
+        .show();
+}
+
+fn play_ding() {
+    #[cfg(windows)]
+    unsafe {
+        use windows_sys::Win32::Media::Audio::{PlaySoundW, SND_ASYNC, SND_MEMORY, SND_NODEFAULT};
+        // SND_ASYNC + SND_MEMORY exige que o buffer viva até o fim do som: é `static`.
+        PlaySoundW(DING_WAV.as_ptr().cast(), std::ptr::null_mut(), SND_MEMORY | SND_ASYNC | SND_NODEFAULT);
+    }
 }
 
 fn spawn_power_worker(
