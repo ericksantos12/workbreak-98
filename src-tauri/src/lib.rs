@@ -107,7 +107,11 @@ fn play_ding() {
     unsafe {
         use windows_sys::Win32::Media::Audio::{PlaySoundW, SND_ASYNC, SND_MEMORY, SND_NODEFAULT};
         // SND_ASYNC + SND_MEMORY exige que o buffer viva até o fim do som: é `static`.
-        PlaySoundW(DING_WAV.as_ptr().cast(), std::ptr::null_mut(), SND_MEMORY | SND_ASYNC | SND_NODEFAULT);
+        PlaySoundW(
+            DING_WAV.as_ptr().cast(),
+            std::ptr::null_mut(),
+            SND_MEMORY | SND_ASYNC | SND_NODEFAULT,
+        );
     }
 }
 
