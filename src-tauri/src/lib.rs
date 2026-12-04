@@ -1,5 +1,6 @@
 pub mod clock;
 mod commands;
+pub mod mini;
 pub mod power;
 pub mod progression;
 pub mod service;
@@ -38,6 +39,7 @@ pub fn run() {
                 service.set_power_available(false)?;
             }
             app.manage(service);
+            app.manage(mini::MiniState::default());
             spawn_checkpoint_worker(app.handle().clone())?;
             if let Ok((subscription, events)) = power_subscription {
                 spawn_power_worker(app.handle().clone(), subscription, events)?;
@@ -47,17 +49,42 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::get_timer_snapshot,
             commands::apply_timer_action,
-            commands::resolve_close
+            commands::resolve_close,
+            mini::restore_main_window
         ])
         .on_window_event(|window, event| {
-            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
-                api.prevent_close();
-                let service = window.state::<service::AppTimerService>();
-                if service.prepare_close().is_ok() {
-                    let _ = window.destroy();
-                } else {
-                    let _ = window.emit("close-save-failed", ());
+            let kind = match event {
+                tauri::WindowEvent::CloseRequested { .. } => mini::WindowEventKind::CloseRequested,
+                tauri::WindowEvent::Resized(_) => mini::WindowEventKind::Resized,
+                tauri::WindowEvent::Focused(focused) => mini::WindowEventKind::Focused(*focused),
+                tauri::WindowEvent::Destroyed => mini::WindowEventKind::Destroyed,
+                _ => mini::WindowEventKind::Other,
+            };
+            let app = window.app_handle();
+            match mini::route(window.label(), kind) {
+                mini::MiniAction::CloseApp => {
+                    if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                        api.prevent_close();
+                    }
+                    let service = window.state::<service::AppTimerService>();
+                    if service.prepare_close().is_ok() {
+                        let _ = window.destroy();
+                    } else {
+                        // O diálogo de falha fica na principal: traga-a de volta se minimizada.
+                        let _ = mini::restore_main(app);
+                        let _ = window.emit("close-save-failed", ());
+                    }
                 }
+                mini::MiniAction::Sync => mini::sync(app),
+                mini::MiniAction::Hide => mini::hide(app),
+                mini::MiniAction::DestroyMini => mini::destroy(app),
+                mini::MiniAction::RestoreMain => {
+                    if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                        api.prevent_close();
+                    }
+                    let _ = mini::restore_main(app);
+                }
+                mini::MiniAction::Ignore => {}
             }
         })
         .run(tauri::generate_context!())

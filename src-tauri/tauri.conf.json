@@ -12,10 +12,27 @@
   "app": {
     "windows": [
       {
+        "label": "main",
         "title": "WorkBreak 98",
         "width": 800,
         "height": 600,
         "decorations": false
+      },
+      {
+        "label": "mini",
+        "title": "WorkBreak 98 — Mini",
+        "width": 248,
+        "height": 92,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "resizable": false,
+        "maximizable": false,
+        "minimizable": false,
+        "visible": false,
+        "focus": false,
+        "shadow": true,
+        "focusable": false
       }
     ],
     "security": {

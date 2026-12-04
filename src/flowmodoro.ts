@@ -72,6 +72,11 @@ export function resolveClose(decision: CloseDecision): Promise<void> {
   return invoke("resolve_close", { decision });
 }
 
+/** Esconde a mini janela e devolve a janela principal ao estado normal. */
+export function restoreMainWindow(): Promise<void> {
+  return invoke("restore_main_window");
+}
+
 export function onCloseSaveFailed(listener: () => void): Promise<() => void> {
   return listen("close-save-failed", listener);
 }

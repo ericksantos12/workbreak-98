@@ -2,6 +2,12 @@
 
 As versões mais recentes aparecem primeiro. Cada release usa a versão e as notas da primeira seção numerada.
 
+## [0.4.0] - 2026-12-04
+
+### Adicionado
+
+- Mini janela sempre visível ao minimizar: mostra o timer da fase atual, os botões **Pausar/Retomar** e **Descansar** e um botão para voltar à tela normal. Aparece no canto inferior direito, pode ser arrastada e não rouba o foco do programa em uso. Durante o descanso, mostra o tempo restante.
+
 ## [0.3.0] - 2026-12-03
 
 ### Adicionado
