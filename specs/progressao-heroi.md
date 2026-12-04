@@ -181,6 +181,7 @@ Nenhum comando Tauri novo: o snapshot já é consultado por `get_timer_snapshot`
 ### Assets
 
 - Fonte da arte (DSL da skill pxl, instalada em `.claude/skills/pxl`):
+  - `art/palette.px.js`: paleta compartilhada ENDESGA 32 com rampas de luz; todos os arquivos a incluem. Regras seguidas: luz única vinda do canto superior esquerdo, 2 a 4 tons por material, contorno seletivo (`selout`) e verificação com `pxl lint`.
   - `art/hero.px.js`: poses do mago (`hero_idle`, `hero_walk`, `hero_sit`, `hero_sleep`), quadros de 24 × 28 px com os pés na mesma linha.
   - `art/enemies.px.js`: inimigos `foe_slime`, `foe_goblin`, `foe_ogre`, `foe_golem` (2 quadros, virados para a esquerda), `spell_bolt` e `foe_poof`.
   - `art/world.px.js`: camadas `world_sky`, `world_clouds`, `world_mountains`, `world_hills` e `world_ground` (160 × 48, repetem na horizontal), adereços `world_camp` e a animação `camp_fire`. As cenas `preview_*` servem só para conferência.
