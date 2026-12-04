@@ -114,6 +114,8 @@ Escolha a proporção entre foco e descanso:
 
 Por exemplo, 30 minutos de foco na proporção 3:1 rendem 10 minutos de descanso. Alterar a proporção durante o foco recalcula o saldo; durante o descanso, preserva o tempo já concedido.
 
+Ao minimizar o aplicativo, uma mini janela sempre visível mostra o timer com os botões **Pausar/Retomar** e **Descansar**. Use o botão de restaurar da mini janela, ou a barra de tarefas, para voltar à tela normal.
+
 Os tempos da sessão são preservados ao voltar ao foco. Para zerá-los, use **Reiniciar sessão** e confirme a ação.
 
 ### Herói
